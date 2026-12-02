@@ -1,5 +1,6 @@
 import streamlit as st 
 from backend import app
+from langchain_core.messages import HumanMessage
 
 st.set_page_config(
     page_title="KLS Gogte BOT",
@@ -15,8 +16,6 @@ if "message_history" not in st.session_state:
     st.session_state.message_history = []
     
 for message in st.session_state.message_history:
-    role = message['role']
-    content = message['content']
     with st.chat_message(message['role']):
         st.text(message['content'])
 
@@ -30,8 +29,10 @@ if user_input:
         
     with st.spinner("Thinking..."):
         with st.chat_message("ai"):
-            response = app.invoke({"messages" : user_input}, config=CONFIG)
-            ai_message = response['messages'][-1].content
-            st.session_state.message_history.append({"role" : "ai", "content" : ai_message})
-            st.text(ai_message)
+            
+            response = st.write_stream(
+                message_chunks.content for message_chunks, meta_data in app.stream({'messages' : user_input}, config=CONFIG, stream_mode="messages")
+            )
+            
+        st.session_state.message_history.append({"role" : "ai", "content" : response})
             
