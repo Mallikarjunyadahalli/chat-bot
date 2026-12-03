@@ -4,7 +4,9 @@ from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.message import add_messages
+import sqlite3
 load_dotenv()
 
 
@@ -49,6 +51,21 @@ graph.add_node("chatbot", chat_bot)
 graph.add_edge(START, "chatbot")
 graph.add_edge("chatbot", END)
 
-check_pointer = InMemorySaver()
+conn = sqlite3.connect(database="chatbot.db", check_same_thread=False)
+
+
+check_pointer = SqliteSaver(conn=conn)
 
 app = graph.compile(checkpointer=check_pointer)
+
+# CONFIG = {"configurable" : {"thread_id" : "thread_2"}}
+
+# response = app.invoke({"messages" : [HumanMessage(content="what is AI")]}, config=CONFIG)
+# print(response['messages'][-1].content)
+
+def retrive_all_threads():
+    all_threads = set()
+    for checkpoint in check_pointer.list(None):
+        all_threads.add(checkpoint.config['configurable']['thread_id'])
+
+    return list(all_threads)
