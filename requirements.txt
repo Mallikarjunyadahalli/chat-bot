@@ -1,7 +1,7 @@
-langgraph
-langchain
+
+streamlit
 langchain-core
 langchain-groq
+langgraph
+langgraph-checkpoint-sqlite
 python-dotenv
-streamlit
-pyttsx3
