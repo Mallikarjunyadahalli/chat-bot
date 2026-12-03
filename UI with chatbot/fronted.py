@@ -3,6 +3,10 @@ from backend import app, retrive_all_threads
 from langchain_core.messages import HumanMessage, AIMessage, AIMessageChunk
 import uuid
 
+import os
+import sqlite3
+import tempfile
+
 st.set_page_config(page_title="KLS Gogte BOT", page_icon="🎓")
 
 
@@ -89,6 +93,25 @@ for thread_id in reversed(st.session_state.chat_threads):
         st.session_state.message_history = load_conversation(thread_id)
         st.rerun()
 
+
+# ********************************** ADMIN DOWNLOAD *********************************
+def get_db_copy():
+    """Make a complete copy of the database, including recent changes."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "copy.db")
+        source = sqlite3.connect("chatbot.db")
+        target = sqlite3.connect(path)
+        source.backup(target)
+        source.close()
+        target.close()
+        with open(path, "rb") as f:
+            return f.read()
+
+
+password = st.sidebar.text_input("Admin password", type="password")
+
+if password and password == st.secrets.get("ADMIN_PASSWORD"):
+    st.sidebar.download_button("⬇️ Download database", get_db_copy(), "chatbot.db")
 
 # ************************************ MAIN CHAT ************************************
 st.header("🧠 KLS Gogte CHAT-BOT")
