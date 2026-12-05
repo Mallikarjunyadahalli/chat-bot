@@ -39,7 +39,6 @@ Follow these rules:
 Always prioritize correctness, helpfulness, and clarity.
 """
 
-
     question = state['messages']
     response = llm.invoke(question).content
 
